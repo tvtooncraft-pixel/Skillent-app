@@ -24,7 +24,9 @@ type Skill = {
 }
 
 type Profile = {
+  role: 'Student' | 'Parent'
   name: string
+  parentName?: string
   ageGroup: string
 }
 
@@ -90,6 +92,7 @@ const skills: Skill[] = [
 const ageGroups = ['4–11', '12–17', '18–24', '25+']
 
 const initialProfile: Profile = {
+  role: 'Student',
   name: 'Learner',
   ageGroup: '12–17'
 }
@@ -97,21 +100,24 @@ const initialProfile: Profile = {
 const logo = `${import.meta.env.BASE_URL}assets/skillent-logo.png`
 const founderPhoto = `${import.meta.env.BASE_URL}assets/founder.jpg`
 
-function loadProfile(): Profile {
+function loadProfile(): Profile | null {
   try {
     const saved = localStorage.getItem('skillent-profile')
-    if (!saved) return initialProfile
+    if (!saved) return null
 
     const parsed = JSON.parse(saved)
+    if (typeof parsed.name !== 'string' || !parsed.name.trim() || parsed.name === 'Learner') {
+      return null
+    }
 
     return {
-      name: typeof parsed.name === 'string' ? parsed.name : 'Learner',
-      ageGroup: ageGroups.includes(parsed.ageGroup)
-        ? parsed.ageGroup
-        : '12–17'
+      role: parsed.role === 'Parent' ? 'Parent' : 'Student',
+      name: parsed.name,
+      parentName: typeof parsed.parentName === 'string' ? parsed.parentName : '',
+      ageGroup: ageGroups.includes(parsed.ageGroup) ? parsed.ageGroup : '12–17'
     }
   } catch {
-    return initialProfile
+    return null
   }
 }
 
@@ -242,11 +248,19 @@ const translations = {
 }
 
 export default function App() {
-  const [profile, setProfile] = useState<Profile>(loadProfile)
-  const [tab, setTab] = useState<Tab>('Home')
+  const [profile, setProfile] = useState<Profile | null>(loadProfile)
+  const activeProfile = profile ?? initialProfile
+  const [tab, setTab] = useState<Tab>(() =>
+    profile?.role === 'Parent' ? 'Parent Dashboard' : 'Home'
+  )
   const [done, setDone] = useState<string[]>(loadCompletedSkills)
-  const [name, setName] = useState(profile.name)
-  const [ageGroup, setAgeGroup] = useState(profile.ageGroup)
+  const [name, setName] = useState(profile?.name ?? '')
+  const [ageGroup, setAgeGroup] = useState(profile?.ageGroup ?? '12–17')
+
+  const [accountType, setAccountType] = useState<'Student' | 'Parent'>('Student')
+  const [parentName, setParentName] = useState('')
+  const [childName, setChildName] = useState('')
+  const [onboardingAge, setOnboardingAge] = useState('4–11')
 
   const [language, setLanguage] = useState<Language>(() => {
     return localStorage.getItem('skillent-language') === 'Malayalam'
@@ -259,7 +273,9 @@ export default function App() {
   const labels = translations[language]
 
   useEffect(() => {
-    localStorage.setItem('skillent-profile', JSON.stringify(profile))
+    if (profile) {
+      localStorage.setItem('skillent-profile', JSON.stringify(profile))
+    }
   }, [profile])
 
   useEffect(() => {
@@ -271,15 +287,15 @@ export default function App() {
   }, [language])
 
   const visibleSkills = useMemo(() => {
-    const minimumAge = Number(profile.ageGroup.split('–')[0].replace('+', ''))
+    const minimumAge = Number(activeProfile.ageGroup.split('–')[0].replace('+', ''))
 
     return skills.filter(skill => {
       if (skill.age === 'All ages') return true
       if (skill.age === '12+') return minimumAge >= 12
 
-      return skill.age === profile.ageGroup
+      return skill.age === activeProfile.ageGroup
     })
-  }, [profile.ageGroup])
+  }, [activeProfile.ageGroup])
 
   const xp = done.reduce((sum, title) => {
     return sum + (skills.find(skill => skill.title === title)?.xp || 0)
@@ -299,16 +315,37 @@ export default function App() {
   }
 
   const saveProfile = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
 
-    const updatedProfile = {
+    const updatedProfile: Profile = {
+      role: activeProfile.role,
       name: name.trim() || 'Learner',
+      parentName: activeProfile.parentName || '',
       ageGroup
     }
 
     setProfile(updatedProfile)
     setNotice(labels.profileSaved)
-
     window.setTimeout(() => setNotice(''), 2600)
+  }
+
+  const submitOnboarding = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    const learnerName = accountType === 'Student' ? name.trim() : childName.trim()
+    if (!learnerName) return
+
+    const newProfile: Profile = {
+      role: accountType,
+      name: learnerName,
+      parentName: accountType === 'Parent' ? parentName.trim() : '',
+      ageGroup: onboardingAge
+    }
+
+    setProfile(newProfile)
+    setName(learnerName)
+    setAgeGroup(onboardingAge)
+    setTab(accountType === 'Parent' ? 'Parent Dashboard' : 'Home')
   }
 
   const navItems: { id: Tab; label: string; icon: string }[] = [
@@ -319,6 +356,113 @@ export default function App() {
     { id: 'About', label: labels.about, icon: 'ⓘ' },
     { id: 'Profile', label: labels.profile, icon: '○' }
   ]
+
+  if (!profile) {
+    return (
+      <div className="onboarding-shell">
+        <div className="onboarding-glow onboarding-glow-one" />
+        <div className="onboarding-glow onboarding-glow-two" />
+        <main className="onboarding-card">
+          <div className="onboarding-brand">
+            <img src={logo} alt="SKILLENT official logo" />
+            <span>SKILLENT</span>
+          </div>
+
+          <div className="onboarding-intro">
+            <span className="eyebrow">BEYOND LEARNING. INTO LIFE.</span>
+            <h1>Every great journey starts with you.</h1>
+            <p>Create a simple profile to discover activities designed around your learning journey.</p>
+          </div>
+
+          <form className="onboarding-form" onSubmit={submitOnboarding}>
+            <span className="form-section-label">CHOOSE YOUR EXPERIENCE</span>
+            <div className="role-options">
+              <button
+                type="button"
+                className={accountType === 'Student' ? 'role-option selected' : 'role-option'}
+                onClick={() => setAccountType('Student')}
+              >
+                <span className="role-symbol">✦</span>
+                <strong>I'm a student</strong>
+                <small>Explore skills and track my growth</small>
+              </button>
+              <button
+                type="button"
+                className={accountType === 'Parent' ? 'role-option selected' : 'role-option'}
+                onClick={() => setAccountType('Parent')}
+              >
+                <span className="role-symbol">◈</span>
+                <strong>I'm a parent</strong>
+                <small>Support my child's learning journey</small>
+              </button>
+            </div>
+
+            <span className="form-section-label">YOUR PROFILE</span>
+
+            {accountType === 'Student' ? (
+              <label className="onboarding-field">
+                <span>Your full name</span>
+                <input
+                  value={name}
+                  onChange={event => setName(event.target.value)}
+                  placeholder="Enter your name"
+                  maxLength={40}
+                  autoComplete="name"
+                  required
+                />
+              </label>
+            ) : (
+              <>
+                <label className="onboarding-field">
+                  <span>Parent or guardian name</span>
+                  <input
+                    value={parentName}
+                    onChange={event => setParentName(event.target.value)}
+                    placeholder="Enter parent or guardian name"
+                    maxLength={40}
+                    autoComplete="name"
+                    required
+                  />
+                </label>
+                <label className="onboarding-field">
+                  <span>Child's name</span>
+                  <input
+                    value={childName}
+                    onChange={event => setChildName(event.target.value)}
+                    placeholder="Enter child's name"
+                    maxLength={40}
+                    required
+                  />
+                </label>
+              </>
+            )}
+
+            <div className="onboarding-fields-row">
+              <label className="onboarding-field">
+                <span>{accountType === 'Parent' ? "Child's age group" : 'Your age group'}</span>
+                <select value={onboardingAge} onChange={event => setOnboardingAge(event.target.value)}>
+                  {ageGroups.map(age => <option key={age} value={age}>{age} years</option>)}
+                </select>
+              </label>
+              <label className="onboarding-field">
+                <span>Language</span>
+                <select value={language} onChange={event => setLanguage(event.target.value as Language)}>
+                  <option value="English">English</option>
+                  <option value="Malayalam">മലയാളം</option>
+                </select>
+              </label>
+            </div>
+
+            <button className="onboarding-submit" type="submit">
+              Create my learning space <span>→</span>
+            </button>
+            <p className="onboarding-privacy">No password needed. Your profile and progress stay on this device in this prototype.</p>
+          </form>
+        </main>
+        <footer className="onboarding-footer">© {new Date().getFullYear()} SKILLENT · Building People, Not Just Students.</footer>
+      </div>
+    )
+  }
 
   return (
     <div className="app-shell">
@@ -384,7 +528,7 @@ export default function App() {
                 <span className="pill">{labels.journey}</span>
 
                 <h1>
-                  {labels.welcome}, {profile.name}.
+                  {labels.welcome}, {activeProfile.name}.
                 </h1>
 
                 <p>
@@ -422,7 +566,7 @@ export default function App() {
 
               <div className="stat">
                 <span>{labels.stage}</span>
-                <strong>{profile.ageGroup}</strong>
+                <strong>{activeProfile.ageGroup}</strong>
                 <small>{labels.ageGroup}</small>
               </div>
             </section>
@@ -463,7 +607,7 @@ export default function App() {
               <span className="eyebrow">{labels.discover}</span>
               <h1>{labels.library}</h1>
               <p>
-                Activities are selected for your age group: {profile.ageGroup}.
+                Activities are selected for your age group: {activeProfile.ageGroup}.
               </p>
             </div>
 
@@ -528,13 +672,13 @@ export default function App() {
 
             <section className="parent-profile">
               <div className="parent-avatar">
-                {profile.name.charAt(0).toUpperCase()}
+                {activeProfile.name.charAt(0).toUpperCase()}
               </div>
 
               <div>
                 <span className="eyebrow">LEARNER</span>
-                <h2>{profile.name}</h2>
-                <p>{labels.ageGroup}: {profile.ageGroup}</p>
+                <h2>{activeProfile.name}</h2>
+                <p>{labels.ageGroup}: {activeProfile.ageGroup}</p>
               </div>
             </section>
 
