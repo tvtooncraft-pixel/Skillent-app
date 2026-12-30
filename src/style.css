@@ -1049,3 +1049,266 @@ footer {
     font-size: 27px;
   }
 }
+
+
+/* =========================
+   PREMIUM ONBOARDING V2
+========================= */
+
+.onboarding-shell {
+  min-height: 100vh;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 34px 18px 20px;
+  background: #f5f7fc;
+}
+
+.onboarding-glow {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(2px);
+}
+
+.onboarding-glow-one {
+  width: 440px;
+  height: 440px;
+  top: -230px;
+  right: -120px;
+  background: #abdbf155;
+}
+
+.onboarding-glow-two {
+  width: 360px;
+  height: 360px;
+  bottom: -220px;
+  left: -100px;
+  background: #26295412;
+}
+
+.onboarding-card {
+  width: min(100%, 660px);
+  background: #fff;
+  border: 1px solid #e8ebf4;
+  border-radius: 26px;
+  padding: clamp(24px, 5vw, 48px);
+  box-shadow: 0 24px 70px #20294d12;
+}
+
+.onboarding-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #262954;
+  font: 800 17px Manrope, sans-serif;
+  letter-spacing: 2px;
+}
+
+.onboarding-brand img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.onboarding-intro {
+  margin: 30px 0 28px;
+}
+
+.onboarding-intro .eyebrow {
+  color: #6b7399;
+}
+
+.onboarding-intro h1 {
+  max-width: 520px;
+  margin: 12px 0 10px;
+  color: #262954;
+  font: 800 clamp(30px, 5vw, 43px)/1.13 Manrope, sans-serif;
+  letter-spacing: -1.8px;
+}
+
+.onboarding-intro p {
+  max-width: 480px;
+  margin: 0;
+  color: #777e98;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.onboarding-form {
+  display: grid;
+  gap: 15px;
+}
+
+.form-section-label {
+  margin-top: 5px;
+  color: #7b809e;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.role-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.role-option {
+  min-width: 0;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 17px;
+  border: 1px solid #e5e8f1;
+  border-radius: 15px;
+  background: #fff;
+  color: #262954;
+  text-align: left;
+  transition: border-color .2s, background .2s, transform .2s;
+}
+
+.role-option:hover {
+  transform: translateY(-2px);
+  border-color: #b9c8e3;
+}
+
+.role-option.selected {
+  border: 1.5px solid #262954;
+  background: #f2f4fb;
+  box-shadow: inset 0 0 0 1px #26295412;
+}
+
+.role-symbol {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #e7f4fb;
+  color: #262954;
+  font-size: 20px;
+}
+
+.role-option strong {
+  font: 700 14px Manrope, sans-serif;
+}
+
+.role-option small {
+  color: #858aa0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.onboarding-field {
+  display: grid;
+  gap: 8px;
+  color: #4b506f;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.onboarding-field input,
+.onboarding-field select {
+  width: 100%;
+  min-height: 47px;
+  padding: 12px 14px;
+  border: 1px solid #e1e5ef;
+  border-radius: 10px;
+  background: #fff;
+  color: #262954;
+  font: 500 13px 'DM Sans', sans-serif;
+}
+
+.onboarding-field input::placeholder {
+  color: #a1a6b8;
+}
+
+.onboarding-fields-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.onboarding-submit {
+  width: 100%;
+  min-height: 51px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin-top: 5px;
+  padding: 13px 18px;
+  border: 0;
+  border-radius: 11px;
+  background: #262954;
+  color: #fff;
+  font: 700 13px Manrope, sans-serif;
+  transition: transform .2s, background .2s;
+}
+
+.onboarding-submit:hover {
+  transform: translateY(-1px);
+  background: #343965;
+}
+
+.onboarding-submit span {
+  color: #abdbf1;
+  font-size: 18px;
+}
+
+.onboarding-privacy {
+  margin: 0;
+  color: #969bb0;
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.onboarding-footer {
+  margin-top: 18px;
+  color: #969bb0;
+  font-size: 10px;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .onboarding-shell {
+    display: block;
+    padding: 14px 12px 22px;
+  }
+
+  .onboarding-card {
+    margin: 0 auto;
+    padding: 23px 18px;
+    border-radius: 20px;
+  }
+
+  .onboarding-intro {
+    margin: 23px 0;
+  }
+
+  .onboarding-intro h1 {
+    font-size: 31px;
+  }
+
+  .role-options {
+    gap: 9px;
+  }
+
+  .role-option {
+    padding: 13px 11px;
+  }
+
+  .role-option small {
+    font-size: 10px;
+  }
+
+  .onboarding-fields-row {
+    grid-template-columns: 1fr;
+  }
+}
