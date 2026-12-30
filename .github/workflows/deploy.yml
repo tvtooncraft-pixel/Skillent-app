@@ -33,8 +33,15 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build SKILLENT
+            - name: Build SKILLENT
         run: npm run build
+
+      - name: Verify image assets
+        run: |
+          echo "Checking deployed image files:"
+          find dist -type f
+
+      - name: Upload production build
 
       - name: Upload production build
         uses: actions/upload-pages-artifact@v3
