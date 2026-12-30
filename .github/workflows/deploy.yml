@@ -46,8 +46,13 @@ jobs:
           echo "IMAGE FILES:"
           find . -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) -print
 
-      - name: Build SKILLENT
+            - name: Build SKILLENT
         run: npm run build
+
+      - name: Copy SKILLENT images
+        run: |
+          mkdir -p dist/assets
+          cp -v public/assets/* dist/assets/
 
       - name: Verify production files
         run: |
