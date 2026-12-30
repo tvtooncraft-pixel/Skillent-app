@@ -679,6 +679,9 @@ export default function App() {
                 <span className="eyebrow">LEARNER</span>
                 <h2>{activeProfile.name}</h2>
                 <p>{labels.ageGroup}: {activeProfile.ageGroup}</p>
+                {activeProfile.role === 'Parent' && activeProfile.parentName && (
+                  <p className="guardian-name">Parent / Guardian: {activeProfile.parentName}</p>
+                )}
               </div>
             </section>
 
