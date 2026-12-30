@@ -1,3 +1,4 @@
+
 name: Deploy SKILLENT to GitHub Pages
 
 on:
@@ -31,22 +32,27 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Check source image files
+      - name: Inspect repository structure
         run: |
-          echo "SOURCE FILES:"
-          find public -type f
+          echo "WORKSPACE:"
+          pwd
+
+          echo "ROOT FILES:"
+          ls -la
+
+          echo "PUBLIC FOLDERS:"
+          find . -type d -name public -print
+
+          echo "IMAGE FILES:"
+          find . -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) -print
 
       - name: Build SKILLENT
         run: npm run build
 
-      - name: Verify production image files
+      - name: Verify production files
         run: |
           echo "PRODUCTION FILES:"
           find dist -type f
-
-          echo "CHECKING REQUIRED IMAGES:"
-          test -f dist/assets/skillent-logo.png && echo "Logo found" || echo "Logo missing"
-          test -f dist/assets/founder.jpg && echo "Founder photo found" || echo "Founder photo missing"
 
       - name: Upload production build
         uses: actions/upload-pages-artifact@v3
@@ -65,3 +71,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        
