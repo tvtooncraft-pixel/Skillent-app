@@ -1,0 +1,10 @@
+{
+  "name": "SKILLENT",
+  "short_name": "SKILLENT",
+  "description": "Building People, Not Just Students.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f8fc",
+  "theme_color": "#262954",
+  "icons": []
+}
