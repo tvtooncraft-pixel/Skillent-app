@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-
   workflow_dispatch:
 
 permissions:
@@ -29,19 +28,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-  
+
       - name: Install dependencies
         run: npm install
 
-            - name: Build SKILLENT
+      - name: Build SKILLENT
         run: npm run build
 
       - name: Verify image assets
         run: |
           echo "Checking deployed image files:"
           find dist -type f
-
-      - name: Upload production build
 
       - name: Upload production build
         uses: actions/upload-pages-artifact@v3
@@ -60,4 +57,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-        
