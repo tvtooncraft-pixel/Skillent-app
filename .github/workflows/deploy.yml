@@ -32,21 +32,15 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Inspect repository structure
+      - name: Inspect repository
         run: |
-          echo "WORKSPACE:"
+          echo "ROOT:"
           pwd
-
-          echo "ROOT FILES:"
           ls -la
+          echo "PUBLIC ASSETS:"
+          ls -la public/assets
 
-          echo "PUBLIC FOLDERS:"
-          find . -type d -name public -print
-
-          echo "IMAGE FILES:"
-          find . -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) -print
-
-            - name: Build SKILLENT
+      - name: Build SKILLENT
         run: npm run build
 
       - name: Copy SKILLENT images
@@ -58,6 +52,8 @@ jobs:
         run: |
           echo "PRODUCTION FILES:"
           find dist -type f
+          test -f dist/assets/skillent-logo.png
+          test -f dist/assets/founder.jpg
 
       - name: Upload production build
         uses: actions/upload-pages-artifact@v3
@@ -76,4 +72,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-        
