@@ -298,8 +298,7 @@ export default function App() {
     window.setTimeout(() => setNotice(''), 2600)
   }
 
-  const saveProfile = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const saveProfile = (event: FormEvent<HTMLFormElement>) => {
 
     const updatedProfile = {
       name: name.trim() || 'Learner',
