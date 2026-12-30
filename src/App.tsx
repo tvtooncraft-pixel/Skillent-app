@@ -633,4 +633,134 @@ export default function App() {
               </div>
 
               <div className="founder-content">
-                <span clas
+                
+                <span className="eyebrow">{labels.founder}</span>
+                <h2>{labels.founderName}</h2>
+                <p>{labels.founderDescription}</p>
+              </div>
+            </section>
+          </>
+        )}
+
+        {/* Learner Profile */}
+        {tab === 'Profile' && (
+          <>
+            <div className="page-heading">
+              <span className="eyebrow">{labels.learningSpace}</span>
+              <h1>{labels.settings}</h1>
+              <p>{labels.profileDescription}</p>
+            </div>
+
+            <form className="profile-form" onSubmit={saveProfile}>
+              <label>
+                {labels.learnerName}
+                <input
+                  value={name}
+                  onChange={event => setName(event.target.value)}
+                  maxLength={40}
+                  required
+                />
+              </label>
+
+              <label>
+                {labels.ageGroup}
+                <select
+                  value={ageGroup}
+                  onChange={event => setAgeGroup(event.target.value)}
+                >
+                  {ageGroups.map(age => (
+                    <option key={age} value={age}>
+                      {age}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <button className="primary" type="submit">
+                {labels.saveProfile}
+              </button>
+            </form>
+
+            <p className="privacy-note">{labels.privacy}</p>
+          </>
+        )}
+
+        {/* Notification */}
+        {notice && (
+          <div className="toast" role="status">
+            {notice}
+          </div>
+        )}
+
+        <footer>
+          © {new Date().getFullYear()} SKILLENT · {labels.footer}
+        </footer>
+      </main>
+
+      {/* Mobile Bottom Navigation */}
+      <nav className="mobile-nav" aria-label="Mobile navigation">
+        {navItems.map(item => (
+          <button
+            key={item.id}
+            className={
+              tab === item.id
+                ? 'mobile-nav-item active'
+                : 'mobile-nav-item'
+            }
+            onClick={() => setTab(item.id)}
+            aria-label={item.label}
+            aria-current={tab === item.id ? 'page' : undefined}
+          >
+            <span className="nav-icon">{item.icon}</span>
+            <span>{item.label}</span>
+          </button>
+        ))}
+      </nav>
+    </div>
+  )
+}
+
+/* Skill Activity Card */
+function SkillCard({
+  skill,
+  index,
+  completed,
+  onComplete,
+  labels
+}: {
+  skill: Skill
+  index: number
+  completed: boolean
+  onComplete: (skill: Skill) => void
+  labels: typeof translations.English
+}) {
+  return (
+    <article className="skill-card">
+      <div className={`skill-icon tone-${index % 4}`}>
+        {['✦', '◎', '↗', '◇'][index % 4]}
+      </div>
+
+      <div className="card-meta">
+        <span>{skill.category}</span>
+        <span>{skill.xp} XP</span>
+      </div>
+
+      <h3>{skill.title}</h3>
+      <p>{skill.description}</p>
+
+      <div className="card-bottom">
+        <small>{labels.age} {skill.age}</small>
+
+        <button
+          disabled={completed}
+          onClick={() => onComplete(skill)}
+        >
+          {completed
+            ? `${labels.completedButton} ✓`
+            : labels.markComplete}
+        </button>
+      </div>
+    </article>
+  )
+}
+
