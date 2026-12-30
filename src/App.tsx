@@ -1,5 +1,9 @@
-
-import { useEffect, useMemo, useState } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent
+} from 'react'
 
 type Language = 'English' | 'Malayalam'
 
